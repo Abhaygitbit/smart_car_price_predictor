@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoValuator — AI Car Price Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ░░ BACKGROUND DECORATION ░░ -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow--1"></div>
+  <div class="bg-glow bg-glow--2"></div>
+
+  <!-- ░░ HEADER ░░ -->
+  <header class="header">
+    <div class="header__logo">
+      <svg class="logo-icon" viewBox="0 0 36 24" fill="none">
+        <path d="M2 17 L6 9 L10 6 L26 6 L30 9 L34 17 L34 20 L2 20 Z" stroke="currentColor" stroke-width="1.8" fill="none"/>
+        <circle cx="9" cy="20" r="3" stroke="currentColor" stroke-width="1.8" fill="none"/>
+        <circle cx="27" cy="20" r="3" stroke="currentColor" stroke-width="1.8" fill="none"/>
+        <path d="M10 6 L12 2 L24 2 L26 6" stroke="currentColor" stroke-width="1.5" fill="none"/>
+      </svg>
+      <span>AutoValuator</span>
+    </div>
+    <div class="header__badge">AI-Powered · 96.8% Accuracy</div>
+  </header>
+
+  <!-- ░░ HERO ░░ -->
+  <section class="hero">
+    <p class="hero__eyebrow">Machine Learning Price Prediction</p>
+    <h1 class="hero__title">Know Your Car's<br /><em>True Market Value</em></h1>
+    <p class="hero__sub">
+      Trained on <strong>100,000</strong> real Indian car listings.
+      Get an accurate resale estimate in seconds.
+    </p>
+  </section>
+
+  <!-- ░░ MAIN CARD ░░ -->
+  <main class="main">
+    <div class="card">
+
+      <!-- progress steps -->
+      <div class="steps">
+        <div class="step active" data-step="1">
+          <span class="step__num">1</span>
+          <span class="step__label">Car Details</span>
+        </div>
+        <div class="step__line"></div>
+        <div class="step" data-step="2">
+          <span class="step__num">2</span>
+          <span class="step__label">Usage Info</span>
+        </div>
+        <div class="step__line"></div>
+        <div class="step" data-step="3">
+          <span class="step__num">3</span>
+          <span class="step__label">Result</span>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <form id="predictForm" novalidate>
+
+        <!-- ── Panel 1: Car Details ── -->
+        <div class="panel active" id="panel-1">
+          <h2 class="panel__title">Tell us about the car</h2>
+
+          <div class="field-grid">
+
+            <div class="field">
+              <label for="brand">Brand</label>
+              <div class="select-wrap">
+                <select id="brand" name="brand" required>
+                  <option value="">Select brand…</option>
+                  {% for b in brands %}
+                  <option value="{{ b }}">{{ b }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <span class="field__error">Please select a brand</span>
+            </div>
+
+            <div class="field">
+              <label for="model">Model</label>
+              <div class="select-wrap">
+                <select id="model" name="model" required>
+                  <option value="">Select model…</option>
+                  {% for m in models %}
+                  <option value="{{ m }}">{{ m }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <span class="field__error">Please select a model</span>
+            </div>
+
+            <div class="field">
+              <label for="year">Year of Manufacture</label>
+              <div class="select-wrap">
+                <select id="year" name="year" required>
+                  <option value="">Select year…</option>
+                  {% for y in years %}
+                  <option value="{{ y }}">{{ y }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <span class="field__error">Please select a year</span>
+            </div>
+
+            <div class="field">
+              <label for="fuel">Fuel Type</label>
+              <div class="fuel-pills" id="fuel-pills">
+                {% for f in fuels %}
+                <label class="pill">
+                  <input type="radio" name="fuel" value="{{ f }}" required />
+                  <span>{{ f }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              <span class="field__error" id="fuel-error">Please select fuel type</span>
+            </div>
+
+            <div class="field">
+              <label>Transmission</label>
+              <div class="fuel-pills">
+                {% for t in transmissions %}
+                <label class="pill pill--lg">
+                  <input type="radio" name="transmission" value="{{ t }}" required />
+                  <span>{{ t }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              <span class="field__error" id="trans-error">Please select transmission</span>
+            </div>
+
+          </div>
+
+          <div class="panel__nav">
+            <button type="button" class="btn btn--next" onclick="goStep(2)">
+              Continue <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ── Panel 2: Usage Info ── -->
+        <div class="panel" id="panel-2">
+          <h2 class="panel__title">Usage &amp; ownership</h2>
+
+          <div class="field-grid">
+
+            <div class="field field--full">
+              <label for="km_driven">Kilometres Driven</label>
+              <div class="range-wrap">
+                <input type="range" id="km_slider" min="1000" max="340000" step="1000" value="80000" />
+                <output id="km_output">80,000 km</output>
+              </div>
+              <input type="hidden" id="km_driven" name="km_driven" value="80000" />
+              <span class="field__error">Required</span>
+            </div>
+
+            <div class="field">
+              <label for="owner">Owner History</label>
+              <div class="select-wrap">
+                <select id="owner" name="owner" required>
+                  <option value="">Select…</option>
+                  {% for o in owners %}
+                  <option value="{{ o }}">{{ o }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <span class="field__error">Please select owner type</span>
+            </div>
+
+            <div class="field">
+              <label for="city">City</label>
+              <div class="select-wrap">
+                <select id="city" name="city" required>
+                  <option value="">Select city…</option>
+                  {% for c in cities %}
+                  <option value="{{ c }}">{{ c }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <span class="field__error">Please select a city</span>
+            </div>
+
+          </div>
+
+          <div class="panel__nav">
+            <button type="button" class="btn btn--back" onclick="goStep(1)">
+              <svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+              Back
+            </button>
+            <button type="submit" class="btn btn--predict" id="predictBtn">
+              <span class="btn__text">Predict Price</span>
+              <span class="btn__loader" hidden>
+                <svg class="spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="32" stroke-dashoffset="12"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ── Panel 3: Result ── -->
+        <div class="panel" id="panel-3">
+          <div class="result">
+            <div class="result__icon">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="2"/>
+                <path d="M14 25l7 7 13-14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p class="result__label">Estimated Resale Value</p>
+            <div class="result__price" id="resultPrice">₹0</div>
+            <div class="result__meta" id="resultMeta"></div>
+            <div class="result__bar">
+              <div class="result__bar-fill" id="resultBar"></div>
+            </div>
+            <p class="result__note">Based on market data · Actual price may vary ±10%</p>
+            <button type="button" class="btn btn--reset" onclick="resetForm()">
+              Estimate Another Car
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="stats">
+      <div class="stat">
+        <span class="stat__num">100K+</span>
+        <span class="stat__label">Training Records</span>
+      </div>
+      <div class="stat__divider"></div>
+      <div class="stat">
+        <span class="stat__num">96.8%</span>
+        <span class="stat__label">R² Accuracy</span>
+      </div>
+      <div class="stat__divider"></div>
+      <div class="stat">
+        <span class="stat__num">11</span>
+        <span class="stat__label">Car Brands</span>
+      </div>
+      <div class="stat__divider"></div>
+      <div class="stat">
+        <span class="stat__num">53</span>
+        <span class="stat__label">Models</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Built with Python · Scikit-learn · Flask &nbsp;|&nbsp; AutoValuator © 2024
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
